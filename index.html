@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172c4a">
+  <meta name="google-calendar-client-id" content="">
+  <title>Causas de Familia · Gestión jurídica</title>
+  <link rel="stylesheet" href="estilos.css">
+  <script src="expediente.js" defer></script>
+  <script src="pdf-adjunto.js" defer></script>
+  <script src="ocr-pdf.js" defer></script>
+  <script src="extraer-pdf.js" defer></script>
+  <script src="google-calendar.js" defer></script>
+  <script src="plazos.js" defer></script>
+  <script src="causas.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#ficha">Ir al contenido</a>
+  <aside class="rail" aria-label="Navegación de Familia">
+    <div class="brand"><span class="brand-icon" aria-hidden="true"></span><span>Gestión jurídica</span></div>
+    <div class="rail-context">
+      <p>Familia</p>
+      <a class="rail-link" id="cases-link" href="index.html">Causas</a>
+      <a class="active-case" id="rail-active-case" href="#resumen" hidden>
+        <span class="file-icon" aria-hidden="true"></span>
+        <span><strong>Alimentos</strong><small data-case="rit"></small></span>
+      </a>
+    </div>
+    <p class="rail-note"><span aria-hidden="true"></span> Datos ficticios</p>
+  </aside>
+
+  <main id="ficha" class="workspace">
+    <header class="topbar">
+      <p><a href="index.html">Causas de Familia</a><span id="breadcrumb-divider" aria-hidden="true" hidden> / </span><span id="breadcrumb-current"></span></p>
+      <span class="demo-label">Datos ficticios</span>
+    </header>
+
+    <p id="route-status" class="content route-status" role="status"></p>
+    <section class="content" id="case-list" aria-labelledby="case-list-title">
+      <header class="case-header">
+        <div>
+          <h1 id="case-list-title">Causas de Familia</h1>
+          <p>Expedientes de alimentos guardados en este navegador.</p>
+        </div>
+        <button type="button" class="button primary" id="new-case">Nueva causa</button>
+      </header>
+      <div class="registry">
+        <table aria-labelledby="case-list-title">
+          <thead>
+            <tr><th scope="col">RIT</th><th scope="col">Tribunal</th><th scope="col">Responsable</th></tr>
+          </thead>
+          <tbody id="case-list-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="content" id="case-detail" hidden>
+      <header class="case-header">
+        <div>
+          <div class="case-kicker"><span class="case-number" data-case="rit"></span><span id="rit-source" class="field-source"></span><span class="stage" data-case="etapa"></span></div>
+          <h1>Alimentos</h1>
+          <p><span data-case="tribunal"></span> <span id="tribunal-source" class="field-source"></span></p>
+        </div>
+        <div class="actions">
+          <button type="button" class="button" id="edit-case">Editar ficha</button>
+          <button type="button" class="button" id="upload-pdf">Cargar PDF</button>
+          <button type="button" class="button primary" id="open-file">Abrir expediente</button>
+        </div>
+      </header>
+
+      <dl class="case-meta">
+        <div data-example><dt>Parte demandante</dt><dd>Elena Ejemplo</dd></div>
+        <div data-example><dt>Parte demandada</dt><dd>Matías Muestra</dd></div>
+        <div><dt>Responsable</dt><dd data-case="responsable"></dd></div>
+      </dl>
+
+      <div class="tablist" role="tablist" aria-label="Secciones de la ficha">
+        <button id="tab-resumen" type="button" role="tab" aria-controls="resumen" aria-selected="true">Resumen</button>
+        <button id="tab-expediente" type="button" role="tab" aria-controls="expediente" aria-selected="false" tabindex="-1">Expediente</button>
+        <button id="tab-plazos" type="button" role="tab" aria-controls="plazos" aria-selected="false" tabindex="-1">Plazos</button>
+        <button id="tab-revision" type="button" role="tab" aria-controls="revision" aria-selected="false" tabindex="-1">Revisión <span id="pending-count" class="count"></span></button>
+      </div>
+
+      <section id="resumen" role="tabpanel" aria-labelledby="tab-resumen" tabindex="0">
+        <div class="overview">
+          <article class="sheet">
+            <div class="sheet-section">
+              <h2>Resumen de la causa</h2>
+              <p class="case-summary" data-example>Elena Ejemplo solicitó una pensión de alimentos de <strong id="summary-amount"></strong> <span id="amount-source" class="field-source"></span> para su hijo. La demanda incluye un certificado de nacimiento y una planilla de gastos. <button class="source-link" type="button" data-page="1">Demanda de ejemplo, pág. 1</button></p>
+              <div class="case-summary" data-new-case hidden>
+                <h3>Monto mensual solicitado</h3>
+                <p><strong id="new-case-amount"></strong> <span id="new-amount-source" class="field-source"></span></p>
+              </div>
+              <div class="latest" data-example>
+                <span class="file-icon" aria-hidden="true"></span>
+                <div>
+                  <p>Última actuación judicial</p>
+                  <h3>Se citó a audiencia preparatoria</h3>
+                  <time datetime="2026-12-17">17 dic 2026</time>
+                </div>
+                <button type="button" class="source-link" data-page="3">Ver resolución</button>
+              </div>
+            </div>
+            <div class="sheet-section" data-example>
+              <h2>Actuaciones</h2>
+              <ol class="timeline">
+                <li><span class="timeline-dot" aria-hidden="true"></span><time datetime="2026-12-18">18 dic</time><div><h3>Revisión interna de notificación</h3><p>Constancia de revisión del expediente</p></div><button type="button" class="source-link" data-page="4" aria-label="Ver revisión de notificación, página 4">Pág. 4</button></li>
+                <li><span class="timeline-dot" aria-hidden="true"></span><time datetime="2026-12-17">17 dic</time><div><h3>Resolución que cita a audiencia</h3><p>Audiencia preparatoria</p></div><button type="button" class="source-link" data-page="3" aria-label="Ver resolución, página 3">Pág. 3</button></li>
+                <li><span class="timeline-dot" aria-hidden="true"></span><time datetime="2026-12-14">14 dic</time><div><h3>Ingreso de la demanda y anexos</h3><p>Demanda y antecedentes acompañados</p></div><button type="button" class="source-link" data-page="1" aria-label="Ver demanda, página 1">Pág. 1</button></li>
+              </ol>
+            </div>
+          </article>
+
+          <div class="overview-aside">
+            <section class="hearing">
+              <h2>Próxima audiencia</h2>
+              <div class="hearing-details">
+                <div class="calendar-date" aria-hidden="true"><strong id="hearing-day"></strong><span id="hearing-month"></span></div>
+                <div>
+                  <h3>Audiencia preparatoria</h3>
+                  <p id="hearing-datetime"></p>
+                  <p data-example>Presencial</p>
+                </div>
+              </div>
+              <div class="hearing-footer"><span id="hearing-status" class="review-status"></span><span id="hearing-source" class="field-source"></span></div>
+              <div class="hearing-calendar">
+                <button type="button" class="button compact" id="calendar-open">Conectar Google Calendar</button>
+                <a class="source-link" id="calendar-event-link" target="_blank" rel="noopener" hidden>Abrir evento</a>
+                <p id="calendar-card-status" role="status" aria-atomic="true"></p>
+              </div>
+            </section>
+            <section class="side-card">
+              <h2>Pendientes de la causa</h2>
+              <ul>
+                <li><span id="notification-summary"></span> <span id="notification-source" class="field-source"></span></li>
+                <li data-example>Revisar respaldo de transferencias de diciembre. <button type="button" class="source-link" data-page="2">Pág. 2</button></li>
+              </ul>
+              <button type="button" class="source-link" id="open-review">Abrir revisión</button>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <section id="expediente" role="tabpanel" aria-labelledby="tab-expediente" tabindex="0" hidden>
+        <div class="documents">
+          <div class="document-index">
+            <h2>Expediente</h2>
+            <section class="pdf-slot" aria-labelledby="pdf-slot-title">
+              <h3 id="pdf-slot-title">PDF de la causa</h3>
+              <p id="pdf-empty">Selecciona el expediente en PDF para guardarlo en este navegador.</p>
+              <button type="button" id="view-pdf" class="pdf-file" hidden>
+                <span class="file-icon" aria-hidden="true"></span>
+                <span><strong id="pdf-filename"></strong><small id="pdf-filesize"></small></span>
+              </button>
+              <button type="button" id="choose-pdf" class="button compact">Cargar PDF</button>
+              <input type="file" id="pdf-input" accept="application/pdf,.pdf" aria-label="Seleccionar expediente PDF" hidden>
+              <p class="pdf-status" id="pdf-status" role="status" aria-atomic="true"></p>
+            </section>
+            <div data-example>
+              <h3>Expediente de ejemplo</h3>
+              <p>4 páginas del caso ficticio</p>
+              <nav id="page-list" aria-label="Páginas del expediente"></nav>
+              <a class="button" href="expediente-alimentos.pdf" download>Descargar ejemplo</a>
+            </div>
+          </div>
+          <div class="reader" id="sample-reader">
+            <div class="reader-toolbar" data-example>
+              <span id="page-indicator"></span>
+              <div>
+                <button class="button compact" type="button" id="previous-page">Anterior</button>
+                <button class="button compact" type="button" id="next-page">Siguiente</button>
+              </div>
+            </div>
+            <article class="paper" aria-labelledby="document-title" data-example>
+              <p class="paper-label">Expediente ficticio · C-0000-2026</p>
+              <h2 id="document-title" tabindex="-1"></h2>
+              <p class="paper-date" id="document-date"></p>
+              <div id="document-body"></div>
+            </article>
+            <div class="sheet-section" data-new-case hidden>
+              <h2 id="empty-document-title" tabindex="-1">Expediente pendiente</h2>
+              <p class="case-summary">Carga un PDF para consultar el expediente y revisar los datos de esta causa.</p>
+            </div>
+          </div>
+          <section class="reader uploaded-reader" id="uploaded-reader" aria-labelledby="uploaded-title" hidden>
+            <div class="reader-toolbar">
+              <h2 id="uploaded-title" tabindex="-1">PDF cargado</h2>
+              <div class="pdf-actions">
+                <button class="button primary compact" type="button" id="extract-pdf">Extraer datos</button>
+                <a class="button compact" id="open-pdf" target="_blank" rel="noopener">Abrir en otra pestaña</a>
+                <a class="button compact" id="download-pdf" download>Descargar PDF</a>
+                <button class="source-link" type="button" id="remove-pdf">Quitar PDF</button>
+              </div>
+            </div>
+            <iframe class="pdf-preview" id="pdf-preview" title="Vista previa del PDF cargado" loading="lazy" hidden></iframe>
+            <p class="pdf-fallback" id="pdf-fallback" hidden>Abre o descarga el PDF para consultarlo.</p>
+          </section>
+        </div>
+      </section>
+
+      <section id="plazos" role="tabpanel" aria-labelledby="tab-plazos" tabindex="0" hidden>
+        <div class="review-sheet deadlines-sheet">
+          <div class="deadlines-header">
+            <h2>Plazos procesales</h2>
+            <button type="button" class="button primary" id="new-deadline">Nuevo plazo</button>
+          </div>
+          <p id="deadlines-empty">Aún no hay plazos registrados en esta causa.</p>
+          <ul class="deadlines-list" id="deadlines-list" aria-label="Plazos de la causa"></ul>
+          <p class="feedback" id="deadline-feedback" role="status" aria-atomic="true"></p>
+        </div>
+      </section>
+
+      <section id="revision" role="tabpanel" aria-labelledby="tab-revision" tabindex="0" hidden>
+        <section id="pdf-proposals" class="review-sheet pdf-proposals" aria-labelledby="pdf-proposals-title" hidden>
+          <h2 id="pdf-proposals-title">Datos del PDF adjunto</h2>
+          <p id="pdf-extraction-status" role="status" aria-atomic="true"></p>
+          <dl id="pdf-extraction-results"></dl>
+        </section>
+        <div class="review-sheet">
+          <h2>Revisión de datos</h2>
+          <p>Consulta la página de origen, corrige el valor si hace falta y confírmalo.</p>
+          <p id="calendar-review-status" role="status" aria-atomic="true"></p>
+          <div id="review-fields"></div>
+        </div>
+      </section>
+
+      <p class="feedback" id="feedback" role="status" aria-atomic="true"></p>
+    </div>
+    <noscript><p>Activa JavaScript para consultar y editar las causas.</p></noscript>
+  </main>
+
+  <dialog id="new-case-dialog" aria-labelledby="new-case-title">
+    <form id="new-case-form">
+      <h2 id="new-case-title">Nueva causa</h2>
+      <p>Ingresa los datos de una causa ficticia de alimentos.</p>
+      <label for="new-rit">RIT</label>
+      <input id="new-rit" name="rit" type="text" maxlength="30" required autofocus>
+      <label for="new-tribunal">Tribunal</label>
+      <input id="new-tribunal" name="tribunal" type="text" maxlength="120" required>
+      <label for="new-responsable">Responsable</label>
+      <input id="new-responsable" name="responsable" type="text" maxlength="80" required>
+      <p id="new-case-status" class="feedback" role="status"></p>
+      <div class="dialog-actions">
+        <button type="button" class="button" id="cancel-new-case">Cancelar</button>
+        <button type="submit" class="button primary">Crear causa</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="case-dialog" aria-labelledby="dialog-title">
+    <form id="case-form">
+      <h2 id="dialog-title">Editar ficha</h2>
+      <p>Los cambios se guardan en este navegador.</p>
+      <label for="rit">RIT</label>
+      <input id="rit" name="rit" type="text" maxlength="30" required autofocus>
+      <label for="tribunal">Tribunal</label>
+      <input id="tribunal" name="tribunal" type="text" maxlength="120" required>
+      <label for="etapa">Etapa procesal</label>
+      <input id="etapa" name="etapa" type="text" maxlength="80">
+      <label for="responsable">Responsable</label>
+      <input id="responsable" name="responsable" type="text" maxlength="80" required>
+      <div class="dialog-actions">
+        <button type="button" class="button" id="cancel-edit">Cancelar</button>
+        <button type="submit" class="button primary">Guardar cambios</button>
+      </div>
+    </form>
+  </dialog>
+  <template id="deadline-row">
+    <li class="deadline-row">
+      <div>
+        <span class="review-status deadline-status"></span>
+        <time class="deadline-date"></time>
+      </div>
+      <div class="deadline-description">
+        <h3></h3>
+        <p class="deadline-resolution"></p>
+        <span class="field-source deadline-source"></span>
+      </div>
+      <div class="deadline-actions">
+        <button type="button" class="button compact deadline-edit">Editar</button>
+        <button type="button" class="button compact deadline-toggle"></button>
+      </div>
+    </li>
+  </template>
+
+  <dialog id="deadline-dialog" aria-labelledby="deadline-dialog-title">
+    <form id="deadline-form">
+      <h2 id="deadline-dialog-title">Nuevo plazo</h2>
+      <label for="deadline-title">Actuación pendiente</label>
+      <input id="deadline-title" name="title" type="text" maxlength="120" required autofocus>
+      <label for="deadline-due">Fecha de vencimiento</label>
+      <input id="deadline-due" name="due" type="date" min="1900-01-01" max="2099-12-31" required>
+      <label for="deadline-resolution">Referencia de la resolución</label>
+      <input id="deadline-resolution" name="resolution" type="text" maxlength="160" required>
+      <div class="deadline-document">
+        <div>
+          <label for="deadline-file">PDF de la resolución (opcional)</label>
+          <select id="deadline-file" name="file"></select>
+        </div>
+        <div id="deadline-page-field" hidden>
+          <label for="deadline-page">Página</label>
+          <input id="deadline-page" name="page" type="number" min="1" max="99999" step="1">
+        </div>
+      </div>
+      <p class="feedback" id="deadline-dialog-feedback" role="status"></p>
+      <div class="dialog-actions">
+        <button type="button" class="button" id="cancel-deadline">Cancelar</button>
+        <button type="submit" class="button primary">Guardar plazo</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="calendar-dialog" aria-labelledby="calendar-title">
+    <form id="calendar-form">
+      <h2 id="calendar-title">Google Calendar</h2>
+      <p id="calendar-hearing-date"></p>
+      <p>Al conectar, la ficha enviará automáticamente la audiencia confirmada como evento de prueba a tu calendario principal.</p>
+      <label for="calendar-duration">Duración en el calendario (minutos)</label>
+      <input id="calendar-duration" type="number" min="1" max="1440" step="1" value="30" required>
+      <p id="calendar-dialog-status" role="status" aria-atomic="true"></p>
+      <div class="dialog-actions">
+        <button type="button" class="button" id="calendar-close">Cerrar</button>
+        <button type="submit" class="button primary" id="calendar-submit" disabled>Conectar</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

@@ -54,6 +54,7 @@ function listCaseIds() {
 
 function renderCaseList() {
   const rows = [];
+  const reminders = [];
   const today = deadlineToday();
   for (const record of listCaseIds().map(readCase).filter(Boolean)) {
     const row = document.createElement("tr");
@@ -69,8 +70,14 @@ function renderCaseList() {
       example.textContent = "Ejemplo";
       reference.append(example);
     }
-    const deadlineLink = caseDeadlineLink(record.storageKey, caseUrl(record.id), record.ficha.rit, today);
+    const deadlines = readDeadlines(record.storageKey);
+    const deadlinesUrl = open.href + "&vista=plazos";
+    const deadlineLink = caseDeadlineLink(deadlines, deadlinesUrl, record.ficha.rit, today);
     if (deadlineLink) reference.append(deadlineLink);
+    for (const deadline of deadlines) {
+      const daysLeft = activeReminder(deadline, today);
+      if (daysLeft !== null) reminders.push({ deadline, daysLeft, url: deadlinesUrl, rit: record.ficha.rit });
+    }
     row.append(reference);
     for (const value of [record.ficha.tribunal, record.ficha.responsable]) {
       const cell = document.createElement("td");
@@ -80,6 +87,7 @@ function renderCaseList() {
     rows.push(row);
   }
   document.querySelector("#case-list-rows").replaceChildren(...rows);
+  renderCaseReminders(reminders);
 }
 
 function setupNewCase() {
@@ -135,6 +143,8 @@ if (activeCase) {
   document.querySelector(".case-meta").classList.toggle("single-case-meta", !activeCase.isExample);
   loadScript("ficha.js").then(() => {
     document.querySelector("#case-detail").hidden = false;
+    const deadline = document.getElementById(location.hash.slice(1));
+    if (deadline?.matches(".deadline-row") && !deadline.closest("#plazos").hidden) deadline.focus();
   }).catch(() => {
     document.querySelector("#route-status").textContent = "No se pudo abrir la ficha. Recarga la página e inténtalo de nuevo.";
   });

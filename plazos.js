@@ -4,6 +4,10 @@ const deadlineClock = new Intl.DateTimeFormat("en-CA", {
   timeZone: "America/Santiago", year: "numeric", month: "2-digit", day: "2-digit",
 });
 const shortDeadlineDate = new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "short", timeZone: "UTC" });
+const fullDeadlineDate = new Intl.DateTimeFormat("es-CL", {
+  day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
+});
+const defaultReminderDays = 3;
 
 function deadlineToday() {
   const parts = Object.fromEntries(deadlineClock.formatToParts().map(({ type, value }) => [type, value]));
@@ -47,15 +51,29 @@ function readDeadlines(caseKey) {
   return deadlines.sort((a, b) => Number(a.completed) - Number(b.completed) || a.due.localeCompare(b.due));
 }
 
-function caseDeadlineLink(caseKey, url, rit, today) {
-  const outstanding = readDeadlines(caseKey).filter((deadline) => !deadline.completed);
+function reminderDays(deadline) {
+  if (deadline?.reminderDays === null) return null;
+  const days = deadline?.reminderDays;
+  return Number.isInteger(days) && days >= 0 ? days : defaultReminderDays;
+}
+
+function activeReminder(deadline, today) {
+  const days = reminderDays(deadline);
+  if (deadline.completed || days === null) return null;
+  // Las fechas son días civiles de Santiago. La resta en UTC ignora los saltos de hora.
+  const daysLeft = (Date.parse(deadline.due) - Date.parse(today)) / 86_400_000;
+  return daysLeft >= 0 && daysLeft <= days ? daysLeft : null;
+}
+
+function caseDeadlineLink(deadlines, url, rit, today) {
+  const outstanding = deadlines.filter((deadline) => !deadline.completed);
   if (!outstanding.length) return null;
 
   const overdue = outstanding.filter((deadline) => deadline.due < today).length;
   const upcoming = outstanding[overdue];
   const link = document.createElement("a");
   link.className = "case-deadline-link";
-  link.href = url + "&vista=plazos";
+  link.href = url;
   if (overdue) {
     const count = document.createElement("span");
     count.className = "case-deadline-overdue";
@@ -72,6 +90,30 @@ function caseDeadlineLink(caseKey, url, rit, today) {
   return link;
 }
 
+function renderCaseReminders(reminders) {
+  const list = document.querySelector("#case-reminders-list");
+  const items = reminders.sort((a, b) => a.daysLeft - b.daysLeft).map(({ deadline, url, rit, daysLeft }) => {
+    const row = document.createElement("li");
+    const details = document.createElement("div");
+    const link = document.createElement("a");
+    const reference = document.createElement("p");
+    const date = document.createElement("time");
+    const status = document.createElement("span");
+    link.href = `${url}#plazo-${deadline.id}`;
+    link.textContent = deadline.title;
+    date.dateTime = deadline.due;
+    date.textContent = fullDeadlineDate.format(new Date(deadline.due + "T12:00:00Z"));
+    reference.append(rit + " · ", date);
+    details.append(link, reference);
+    status.className = "review-status";
+    status.textContent = daysLeft === 0 ? "Vence hoy" : daysLeft === 1 ? "Vence mañana" : `Vence en ${daysLeft} días`;
+    row.append(details, status);
+    return row;
+  });
+  list.replaceChildren(...items);
+  document.querySelector("#case-reminders").hidden = !items.length;
+}
+
 function setupDeadlines(caseKey, getAttachment) {
   const prefix = deadlinePrefix(caseKey);
   const list = document.querySelector("#deadlines-list");
@@ -84,6 +126,7 @@ function setupDeadlines(caseKey, getAttachment) {
   const dialogFeedback = document.querySelector("#deadline-dialog-feedback");
   const title = document.querySelector("#deadline-title");
   const due = document.querySelector("#deadline-due");
+  const reminder = document.querySelector("#deadline-reminder");
   const resolution = document.querySelector("#deadline-resolution");
   const file = document.querySelector("#deadline-file");
   const page = document.querySelector("#deadline-page");
@@ -108,6 +151,7 @@ function setupDeadlines(caseKey, getAttachment) {
     document.querySelector("#deadline-dialog-title").textContent = editing ? "Editar plazo" : "Nuevo plazo";
     title.value = editing?.title ?? "";
     due.value = editing?.due ?? "";
+    reminder.value = reminderDays(editing) ?? "";
     resolution.value = editing?.resolution ?? "";
     page.value = editing?.pdf?.page ?? "";
     file.replaceChildren(new Option("Sin PDF vinculado", ""));
@@ -142,6 +186,11 @@ function setupDeadlines(caseKey, getAttachment) {
     const deadlines = readDeadlines(caseKey);
     const today = deadlineToday();
     const current = getAttachment();
+    const focusedDeadline = list.querySelector(".deadline-row:focus")?.id;
+    const reminderCount = deadlines.filter((deadline) => activeReminder(deadline, today) !== null).length;
+    const reminderLink = document.querySelector("#open-reminders");
+    reminderLink.textContent = reminderCount === 1 ? "1 recordatorio activo" : `${reminderCount} recordatorios activos`;
+    document.querySelector("#summary-reminders").hidden = !reminderCount;
     empty.hidden = Boolean(deadlines.length);
     const rows = deadlines.map((deadline) => {
       const row = template.content.firstElementChild.cloneNode(true);
@@ -149,6 +198,9 @@ function setupDeadlines(caseKey, getAttachment) {
       const date = row.querySelector(".deadline-date");
       const expired = !deadline.completed && deadline.due < today;
       row.dataset.deadline = deadline.id;
+      row.id = "plazo-" + deadline.id;
+      row.tabIndex = -1;
+      row.classList.toggle("deadline-linked", location.hash === "#" + row.id);
       status.classList.toggle("confirmed", deadline.completed);
       status.classList.toggle("deadline-expired", expired);
       status.textContent = deadline.completed ? "Cumplido" : expired ? "Vencido" :
@@ -157,6 +209,15 @@ function setupDeadlines(caseKey, getAttachment) {
       date.textContent = dateFormat.format(new Date(deadline.due + "T12:00:00Z"));
       row.querySelector("h3").textContent = deadline.title;
       row.querySelector(".deadline-resolution").textContent = deadline.resolution;
+      const notice = row.querySelector(".deadline-reminder");
+      const days = reminderDays(deadline);
+      if (!expired && !deadline.completed && days !== null) {
+        const active = activeReminder(deadline, today) !== null;
+        notice.hidden = false;
+        notice.classList.toggle("deadline-reminder-active", active);
+        notice.textContent = active ? "Recordatorio activo" : days === 0 ? "Aviso el día del vencimiento" :
+          days === 1 ? "Aviso 1 día antes" : `Aviso ${days} días antes`;
+      }
       if (deadline.pdf) {
         const source = row.querySelector(".deadline-source");
         source.classList.add("saved-reference");
@@ -179,6 +240,7 @@ function setupDeadlines(caseKey, getAttachment) {
       return row;
     });
     list.replaceChildren(...rows);
+    if (focusedDeadline) document.getElementById(focusedDeadline)?.focus({ preventScroll: true });
   }
 
   add.addEventListener("click", () => openDialog());
@@ -204,6 +266,7 @@ function setupDeadlines(caseKey, getAttachment) {
       due: due.value,
       resolution: resolution.value.trim(),
       completed: editing?.completed ?? false,
+      reminderDays: reminder.value === "" ? null : Number(reminder.value),
       pdf,
     };
     if (!save(deadline, editing, dialogFeedback)) return;

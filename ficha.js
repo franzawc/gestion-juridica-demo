@@ -274,6 +274,7 @@ document.querySelector(".active-case").addEventListener("click", (event) => {
   showTab("resumen");
 });
 document.querySelector("#open-review").addEventListener("click", () => showTab("revision"));
+document.querySelector("#open-reminders").addEventListener("click", () => showTab("plazos"));
 document.querySelector("#open-file").addEventListener("click", () => {
   if (!pdfAttachment.open()) openPage(1, true);
 });

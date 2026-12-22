@@ -116,6 +116,12 @@ h3 { font-size: .95rem; }
 .case-deadline-link { display: block; width: fit-content; max-width: 100%; margin-top: 5px; font-size: .76rem; font-weight: 550; }
 .case-deadline-link span { display: block; }
 .case-deadline-link .case-deadline-overdue { color: #8e342c; }
+.case-reminders { margin-top: 26px; padding: 14px 18px 0; background: var(--paper); border: 1px solid var(--line); border-left: 3px solid #567cc1; border-radius: 7px; }
+.case-reminders ul { padding: 0; margin: 8px 0 0; list-style: none; }
+.case-reminders li { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: 6px 16px; padding: 10px 0; border-top: 1px solid var(--line); }
+.case-reminders li > div { min-width: 0; overflow-wrap: anywhere; }
+.case-reminders a { color: var(--blue); font-size: .92rem; font-weight: 650; text-underline-offset: .22em; }
+.case-reminders p { margin-top: 4px; color: var(--muted); font-size: .8rem; }
 .case-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
 .case-number { font-size: .86rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .stage { color: var(--blue); background: #e2ebff; overflow-wrap: anywhere; }
@@ -185,7 +191,7 @@ h3 { font-size: .95rem; }
 .review-status { color: var(--amber); background: #fff3dd; }
 .review-status.confirmed { color: var(--green); background: #e5f4eb; }
 .side-card ul { padding-left: 1.1rem; margin: 8px 0; color: var(--muted); font-size: .9rem; line-height: 1.45; }
-.side-card li + li { margin-top: .6rem; }
+.side-card li:not([hidden]) ~ li { margin-top: .6rem; }
 
 .documents { display: grid; grid-template-columns: minmax(210px, .65fr) minmax(0, 1.8fr); gap: 15px; align-items: start; }
 .document-index { padding: 17px; }
@@ -239,14 +245,18 @@ input { width: 100%; min-height: 41px; padding: .47rem .55rem; color: var(--ink)
 .deadlines-list { margin: 14px 0 0; padding: 0; list-style: none; }
 .deadlines-list:empty, #deadline-feedback:empty, #deadline-dialog-feedback:empty { display: none; }
 .deadline-row { display: grid; grid-template-columns: minmax(104px, .7fr) minmax(0, 1.7fr) auto; align-items: start; gap: 12px; padding: 13px 0; border-top: 1px solid var(--line); }
+.deadline-linked { background: #f2f6fd; }
 .deadline-date { display: block; margin-top: 4px; color: var(--muted); font-size: .82rem; }
 .deadline-expired { color: #8e342c; background: #fae8e5; }
 .deadline-description { overflow-wrap: anywhere; }
 .deadline-resolution { margin-top: 4px; color: var(--muted); font-size: .86rem; }
+.deadline-reminder { margin-top: 4px; color: var(--muted); font-size: .8rem; }
+.deadline-reminder-active { color: var(--blue); font-weight: 650; }
 .deadline-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .deadline-document { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .deadline-document input { width: 75px; }
-.deadline-document select { width: 100%; min-height: 41px; padding: .47rem .55rem; font: inherit; color: var(--ink); background: white; border: 1px solid #aebdd4; border-radius: 5px; }
+dialog select { width: 100%; min-height: 41px; padding: .47rem .55rem; font: inherit; color: var(--ink); background: white; border: 1px solid #aebdd4; border-radius: 5px; }
+dialog .field-help { margin-bottom: 8px; font-size: .8rem; }
 
 dialog { width: min(470px, calc(100% - 24px)); border: 1px solid var(--line); border-radius: 10px; padding: 25px; color: var(--ink); }
 dialog::backdrop { background: rgb(23 44 74 / .53); }

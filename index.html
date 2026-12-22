@@ -45,6 +45,10 @@
         </div>
         <button type="button" class="button primary" id="new-case">Nueva causa</button>
       </header>
+      <section class="case-reminders" id="case-reminders" aria-labelledby="case-reminders-title" hidden>
+        <h2 id="case-reminders-title">Recordatorios de plazos</h2>
+        <ul id="case-reminders-list"></ul>
+      </section>
       <div class="registry">
         <table aria-labelledby="case-list-title">
           <thead>
@@ -133,6 +137,7 @@
             <section class="side-card">
               <h2>Pendientes de la causa</h2>
               <ul>
+                <li id="summary-reminders" hidden><button type="button" class="source-link" id="open-reminders"></button></li>
                 <li><span id="notification-summary"></span> <span id="notification-source" class="field-source"></span></li>
                 <li data-example>Revisar respaldo de transferencias de diciembre. <button type="button" class="source-link" data-page="2">Pág. 2</button></li>
               </ul>
@@ -275,6 +280,7 @@
         <h3></h3>
         <p class="deadline-resolution"></p>
         <span class="field-source deadline-source"></span>
+        <p class="deadline-reminder" hidden></p>
       </div>
       <div class="deadline-actions">
         <button type="button" class="button compact deadline-edit">Editar</button>
@@ -290,6 +296,16 @@
       <input id="deadline-title" name="title" type="text" maxlength="120" required autofocus>
       <label for="deadline-due">Fecha de vencimiento</label>
       <input id="deadline-due" name="due" type="date" min="1900-01-01" max="2099-12-31" required>
+      <label for="deadline-reminder">Recordatorio</label>
+      <select id="deadline-reminder" name="reminder" aria-describedby="deadline-reminder-help">
+        <option value="">Sin recordatorio</option>
+        <option value="0">El día del vencimiento</option>
+        <option value="1">1 día antes</option>
+        <option value="3" selected>3 días antes</option>
+        <option value="7">7 días antes</option>
+        <option value="14">14 días antes</option>
+      </select>
+      <p class="field-help" id="deadline-reminder-help">El aviso aparece en la aplicación desde ese día hasta el vencimiento.</p>
       <label for="deadline-resolution">Referencia de la resolución</label>
       <input id="deadline-resolution" name="resolution" type="text" maxlength="160" required>
       <div class="deadline-document">
